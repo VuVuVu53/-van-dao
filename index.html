@@ -41,7 +41,7 @@ button.primary{background:#80662f;border-color:#c8a95f;font-weight:650}button:di
 
 .observer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.omen{background:#121d17;border:1px solid #6c6241;border-radius:9px;padding:11px}.omen b{color:var(--gold)}.worldline{border-left:2px solid #9b8752;margin:8px 0 8px 5px;padding:2px 0 7px 13px}.worldline b{color:#e7d29b}.meter{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}.arc{border:1px solid #52634d;background:#18251d;border-radius:9px;padding:10px;margin:8px 0}
 @media(max-width:760px){.observer-grid{grid-template-columns:1fr 1fr}.map{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
+ .battle-art{overflow:hidden;border:1px solid #6b654d;border-radius:9px;margin:9px 0;background:#111b2c;aspect-ratio:900/330}.battle-art svg{display:block;width:100%;height:100%}</style>
 </head>
 <body>
 <header><h1>VẠN ĐẠO</h1><small>THẾ GIỚI VÔ TẬN · Mô phỏng tông môn tu tiên theo quy luật và nhân quả</small><div class="mobile-controls"><span id="mobileDate">Tháng 1 · Năm 1</span><button class="primary" id="mobileAdvance">Trôi thời gian ➜</button><button id="mobileSave">Lưu</button><button id="mobileNew">Thế giới mới</button></div></header>
@@ -180,7 +180,25 @@ function history(){return `<h2>Sử ký thế giới</h2><div class="log">${G.hi
 function render(){stats();let f={home:heavenHome,people,sects,land,rules,history};$("screen").innerHTML=f[tab]();document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>action(b.dataset.a,b))}
 function setTab(t){tab=t;render()}
 document.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
-function eventCard(title,body,opts){pending=opts;$("screen").insertAdjacentHTML("afterbegin",`<div class="event"><h3>✦ ${title}</h3><p>${body}</p>${opts.map((o,i)=>`<button class="choice" data-choice="${i}">${o.label}</button>`).join("")}</div>`);document.querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>{let o=pending[+b.dataset.choice];o.fx();log("Sự kiện: "+o.out);pending=null;render()})}
+function battleArt(title){
+ const isBattle=/tranh đoạt|xung đột|chiến|đại chiến|mâu thuẫn/i.test(title);
+ return `<div class="battle-art" role="img" aria-label="Minh họa chiến trường tu tiên">
+ <svg viewBox="0 0 900 330" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+ <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#111c39"/><stop offset=".55" stop-color="#51436d"/><stop offset="1" stop-color="#171e2c"/></linearGradient><linearGradient id="gold" x2="1" y2="0"><stop stop-color="#f9df8a"/><stop offset="1" stop-color="#b66a27"/></linearGradient><linearGradient id="violet" x2="1" y2="0"><stop stop-color="#9a7aff"/><stop offset="1" stop-color="#38266d"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+ <rect width="900" height="330" fill="url(#sky)"/><circle cx="690" cy="70" r="48" fill="#d8d7ef" opacity=".8"/>
+ <path d="M0 220L115 95 190 190 300 70 420 220 530 115 650 220 760 105 900 220V330H0Z" fill="#20283d"/><path d="M0 260L170 175 270 240 430 145 570 250 720 170 900 260V330H0Z" fill="#111b2b"/>
+ <g fill="#182638" stroke="#9d8a64" stroke-width="2"><path d="M520 206V126h18v-28h12v28h18v80z"/><path d="M560 140l-25-18 25-18 25 18z"/><path d="M570 206V155h70v51z"/><path d="M580 155l25-24 25 24z"/></g>
+ <g fill="#d8b66c" opacity=".75"><path d="M80 260l18-68 18 68zM130 260l16-48 16 48zM760 265l20-65 20 65z"/></g>
+ <g filter="url(#glow)" fill="none" stroke="url(#gold)" stroke-width="7" stroke-linecap="round"><path d="M70 280Q280 70 485 215T830 185"/><path d="M90 300Q260 175 420 250" stroke-width="3"/></g>
+ <g filter="url(#glow)" fill="none" stroke="url(#violet)" stroke-width="8"><path d="M640 55Q850 10 790 155Q735 240 620 165Q550 115 640 55Z"/><path d="M650 72Q810 35 765 145Q720 200 645 145" stroke-width="3"/></g>
+ <g fill="#0a111b" stroke="#c9b58c" stroke-width="2"><path d="M240 285l20-76 20-18 20 18 18 76z"/><path d="M268 205l-30-32 25 7 10-38 12 38 24-9-23 34z"/><path d="M690 276l16-65 20-18 20 18 17 65z"/><path d="M714 213l-23-32 23 8 8-36 12 36 23-8-22 32z"/></g>
+ <g fill="#e9d9b0" opacity=".8"><circle cx="120" cy="70" r="2"/><circle cx="360" cy="55" r="2"/><circle cx="470" cy="92" r="2"/><circle cx="830" cy="40" r="2"/><circle cx="210" cy="130" r="2"/></g>
+ <path d="M0 305Q180 270 330 305T650 300T900 305V330H0Z" fill="#090f19" opacity=".9"/>
+ <text x="28" y="34" fill="#f0d28c" font-size="19" font-family="Georgia" font-weight="bold">${isBattle?"CHIẾN TRƯỜNG TU TIÊN":"DỊ BIẾN VẠN GIỚI"}</text>
+ <text x="28" y="57" fill="#e6e2d9" font-size="12" font-family="sans-serif">${isBattle?"Hai luồng linh lực va chạm giữa sơn hà":"Thiên cơ chuyển động, nhân quả bắt đầu đổi thay"}</text>
+ </svg></div>`;
+}
+function eventCard(title,body,opts){pending=opts;$("screen").insertAdjacentHTML("afterbegin",\`<div class="event"><h3>✦ ${title}</h3>${battleArt(title)}<p>${body}</p>${opts.map((o,i)=>\`<button class="choice" data-choice="${i}">${o.label}</button>\`).join("")}</div>\`);document.querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>{let o=pending[+b.dataset.choice];o.fx();log("Sự kiện: "+o.out);pending=null;render()})}
 function generateEvent(){
  const f=pick(G.factions),p=pick(G.people),place=pick(G.places),kind=pick(eventKinds),thing=pick(resources),stranger=name();
  let title,body,opts;
