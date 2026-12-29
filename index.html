@@ -38,6 +38,9 @@ button.primary{background:#80662f;border-color:#c8a95f;font-weight:650}button:di
  .choice{font-size:13px}
  .log{max-height:none}
 }
+
+.observer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.omen{background:#121d17;border:1px solid #6c6241;border-radius:9px;padding:11px}.omen b{color:var(--gold)}.worldline{border-left:2px solid #9b8752;margin:8px 0 8px 5px;padding:2px 0 7px 13px}.worldline b{color:#e7d29b}.meter{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}.arc{border:1px solid #52634d;background:#18251d;border-radius:9px;padding:10px;margin:8px 0}
+@media(max-width:760px){.observer-grid{grid-template-columns:1fr 1fr}.map{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -46,9 +49,9 @@ button.primary{background:#80662f;border-color:#c8a95f;font-weight:650}button:di
 <aside class="panel">
 <h2 id="sect">Tông môn</h2><div class="muted small" id="sub">Một thế giới mới đang hình thành</div>
 <p><b>Tháng <span id="month">1</span></b> · Năm <span id="year">1</span></p>
-<div class="notice">Thiên hạ tự vận hành. Chưởng môn chỉ nhìn thấy một phần những gì đang diễn ra.</div>
+<div class="notice">Thiên đạo quan sát nhân quả, không trực tiếp điều khiển chúng.</div>
 <nav>
-<button class="navbtn active" data-tab="home">🏯 Tổng quan</button>
+<button class="navbtn active" data-tab="home">☯ Thiên Đạo</button>
 <button class="navbtn" data-tab="people">👥 Nhân vật</button>
 <button class="navbtn" data-tab="sects">⚔ Thế lực</button>
 <button class="navbtn" data-tab="land">🗺 Sơn hà</button>
@@ -82,18 +85,99 @@ function name(){return pick(surnames)+pick(given)}
 function sectName(){return pick(sectWords)+pick(sectEnds)}
 function makePerson(role="Đệ tử"){let t=ri(25,95);return {id:Math.random().toString(36).slice(2,9),name:name(),role,realm:ri(1,3),talent:t,loyal:ri(35,95),ambition:ri(5,95),temper:pick(traits),goal:pick(motives),age:ri(14,90),secret:Math.random()<.35?pick(["mang huyết mạch cổ tộc","giữ một mảnh bản đồ bí cảnh","từng bị một thế lực truy sát","có liên hệ với ma tu","sở hữu ký ức không thuộc về mình","đang che giấu một món nợ ân tình"]):"Chưa rõ",alive:true,relation:[]}}
 function makeFaction(i){return {name:sectName(),kind:pick(["Tông môn kiếm tu","Gia tộc tu tiên","Ma đạo thế lực","Thương hội","Tán tu liên minh","Cổ tộc ẩn thế","Yêu tộc","Đạo quán"]),power:ri(20,90),wealth:ri(15,90),relation:ri(-45,45),ambition:pick(["mở rộng lãnh địa","chiếm linh mạch","tìm di tích","củng cố quyền lực","trả thù thế lực cũ","giữ trung lập"]),leader:name(),location:pick(places),secret:pick(["đang thiếu linh thạch","có nội bộ bất hòa","đang bí mật kết minh","phát hiện linh mạch mới","tông chủ trọng thương","có thiên tài vừa xuất thế"])}}
-function fresh(){let n=sectName();G={sect:n,seed:Math.random().toString(36).slice(2,10).toUpperCase(),month:1,year:1,rank:1,rep:ri(10,30),spirit:ri(80,160),herbs:ri(20,55),wood:ri(20,55),stone:ri(20,55),food:ri(60,110),morale:ri(45,75),def:ri(20,50),knowledge:ri(5,20),build:{hall:1,library:1,field:1,ward:0,alchemy:0},people:Array.from({length:ri(4,8)},(_,i)=>makePerson(i===0?"Đại đệ tử":"Đệ tử")),factions:Array.from({length:ri(5,9)},(_,i)=>makeFaction(i)),places:places.map(p=>({name:p,resource:pick(resources),rich:ri(10,95),owner:Math.random()<.55?"Vô chủ":"Thế lực địa phương",danger:ri(5,95),known:Math.random()<.7})),history:[],eventCount:0,flags:{},alive:true};G.people[0].role="Đại đệ tử";log("Thế giới được sinh thành. "+G.sect+" tiếp nhận một chưởng môn mới.");render()}
+function fresh(){let n=sectName();G={sect:n,seed:Math.random().toString(36).slice(2,10).toUpperCase(),month:1,year:1,rank:1,rep:ri(10,30),spirit:ri(80,160),herbs:ri(20,55),wood:ri(20,55),stone:ri(20,55),food:ri(60,110),morale:ri(45,75),def:ri(20,50),knowledge:ri(5,20),build:{hall:1,library:1,field:1,ward:0,alchemy:0},people:Array.from({length:ri(4,8)},(_,i)=>makePerson(i===0?"Đại đệ tử":"Đệ tử")),factions:Array.from({length:ri(5,9)},(_,i)=>makeFaction(i)),places:places.map(p=>({name:p,resource:pick(resources),rich:ri(10,95),owner:Math.random()<.55?"Vô chủ":"Thế lực địa phương",danger:ri(5,95),known:Math.random()<.7})),history:[],eventCount:0,flags:{},alive:true};G.people[0].role="Đại đệ tử";log("Thế giới được sinh thành. "+G.sect+" tiếp nhận một chưởng môn mới.");initWorld();chronicle("Vạn giới khai mở. Một dòng lịch sử mới bắt đầu.");render()}
 function log(s){G.history.unshift(`Năm ${G.year}, tháng ${G.month}: ${s}`);G.history=G.history.slice(0,160)}
 function stats(){ $("sect").textContent=G.sect;$("sub").textContent=`Cấp ${G.rank} · Mã thế giới ${G.seed}`;$("month").textContent=G.month;$("year").textContent=G.year;if($("mobileDate"))$("mobileDate").textContent=`Tháng ${G.month} · Năm ${G.year}`;
 $("stats").innerHTML=[["Linh thạch",G.spirit],["Linh thảo",G.herbs],["Gỗ / đá",G.wood+" / "+G.stone],["Nhân sự",G.people.length],["Danh vọng",G.rep],["Tinh thần",G.morale+"%"],["Phòng ngự",G.def+"%"],["Tri thức",G.knowledge]].map(x=>`<div class="stat"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("")}
 function bar(n,v){return `<p class="small">${n}: ${v}<div class="bar"><i style="width:${cap(v)}%"></i></div></p>`}
-function home(){return `<h2>${G.sect} · Sơn môn</h2><div class="grid2"><div><h3>Tình hình</h3><p>Thế giới <b class="seed">${G.seed}</b> được sinh ngẫu nhiên. Tông môn đang ở cấp ${G.rank}; xung quanh có ${G.factions.length} thế lực đã biết.</p><p class="muted">Các nhân vật có mục tiêu riêng. Những biến động không nhất thiết bắt nguồn từ quyết định của chưởng môn.</p><div class="notice">Mỗi lượt thời gian, tài nguyên được thu chi, nhân vật hành động, thế lực thay đổi và một chuỗi biến cố có thể phát sinh.</div></div><div><h3>Trạng thái</h3>${bar("Tinh thần",G.morale)}${bar("Phòng ngự",G.def)}${bar("Danh vọng",G.rep)}${bar("Tri thức",G.knowledge)}</div></div><h3>Hành động chưởng môn</h3><div class="actions"><button data-a="recruit">Chiêu mộ · 20 linh thạch</button><button data-a="trade">Mở thương vụ · 12 linh thạch</button><button data-a="scout">Thăm dò · 15 linh thạch</button><button data-a="sermon">Giảng đạo · 10 linh thạch</button></div><h3>Diễn biến gần đây</h3><div class="log">${G.history.slice(0,7).map(x=>`<p>${x}</p>`).join("")}</div>`}
+function sectHome(){return `<h2>${G.sect} · Sơn môn</h2><div class="grid2"><div><h3>Tình hình</h3><p>Thế giới <b class="seed">${G.seed}</b> được sinh ngẫu nhiên. Tông môn đang ở cấp ${G.rank}; xung quanh có ${G.factions.length} thế lực đã biết.</p><p class="muted">Các nhân vật có mục tiêu riêng. Những biến động không nhất thiết bắt nguồn từ quyết định của chưởng môn.</p><div class="notice">Mỗi lượt thời gian, tài nguyên được thu chi, nhân vật hành động, thế lực thay đổi và một chuỗi biến cố có thể phát sinh.</div></div><div><h3>Trạng thái</h3>${bar("Tinh thần",G.morale)}${bar("Phòng ngự",G.def)}${bar("Danh vọng",G.rep)}${bar("Tri thức",G.knowledge)}</div></div><h3>Hành động chưởng môn</h3><div class="actions"><button data-a="recruit">Chiêu mộ · 20 linh thạch</button><button data-a="trade">Mở thương vụ · 12 linh thạch</button><button data-a="scout">Thăm dò · 15 linh thạch</button><button data-a="sermon">Giảng đạo · 10 linh thạch</button></div><h3>Diễn biến gần đây</h3><div class="log">${G.history.slice(0,7).map(x=>`<p>${x}</p>`).join("")}</div>`}
+
+function initWorld(){
+ if(!G.world)G.world={age:0,karma:50,chaos:18,mandate:72,omens:2,arcs:[],chronicle:[],lastEra:1,interventions:0};
+ if(!Array.isArray(G.world.arcs))G.world.arcs=[];
+ if(!Array.isArray(G.world.chronicle))G.world.chronicle=[];
+ if(!G.world.age)G.world.age=(G.year-1)*12+G.month-1;
+ G.people.forEach(p=>{if(!p.birthMonth)p.birthMonth=G.world.age-ri(12,500);if(!p.fame)p.fame=ri(1,20);if(!p.wisdom)p.wisdom=ri(10,70);if(!p.fate)p.fate=pick(["ẩn sĩ","kẻ khai sáng","người lưu lạc","tham vọng","người giữ lời thề","kẻ phản nghịch"])});
+ G.factions.forEach(f=>{if(!f.stability)f.stability=ri(35,90);if(!f.age)f.age=ri(10,500);if(!f.rival)f.rival="Chưa xác định"});
+}
+function chronicle(s){G.world.chronicle.unshift({date:"Năm "+G.year+" · Tháng "+G.month,text:s});G.world.chronicle=G.world.chronicle.slice(0,80)}
+function activeArc(){return G.world.arcs.find(a=>a.status==="đang diễn ra")}
+function seedArc(){
+ if(activeArc()||Math.random()>.24)return;
+ const a=pick([
+  {title:"Mầm họa nơi biên cảnh",desc:"Một thế lực nhỏ âm thầm tích tụ lực lượng. Những dấu hiệu ban đầu chưa đủ để thiên hạ chú ý.",kind:"conflict",progress:0,goal:4},
+  {title:"Di tích thức tỉnh",desc:"Một di tích cổ bắt đầu phát ra dao động linh khí. Nhiều người đang lần theo manh mối.",kind:"relic",progress:0,goal:5},
+  {title:"Thiên tài vô danh",desc:"Một tu sĩ trẻ có căn cơ khác thường vừa xuất hiện ở vùng xa.",kind:"prodigy",progress:0,goal:4},
+  {title:"Vết rạn trong minh ước",desc:"Một liên minh lâu năm xuất hiện bất đồng về lợi ích và quyền kế thừa.",kind:"politics",progress:0,goal:4},
+  {title:"Mùa linh khí suy kiệt",desc:"Địa mạch nhiều nơi suy yếu. Các thế lực bắt đầu tranh giành nguồn tài nguyên còn lại.",kind:"crisis",progress:0,goal:5}
+ ]);
+ a.id=Math.random().toString(36).slice(2,8);a.status="đang diễn ra";a.started=G.world.age;G.world.arcs.unshift(a);chronicle("Khởi phát biến động: "+a.title+".");
+}
+function progressArcs(){
+ G.world.arcs.filter(a=>a.status==="đang diễn ra").forEach(a=>{
+  a.progress++;
+  if(a.progress>=a.goal){
+   a.status="đã ngã ngũ";
+   if(a.kind==="conflict"){let f=pick(G.factions);f.power=cap(f.power+ri(-18,22),5,100);f.stability=cap(f.stability+ri(-20,8));f.secret="vừa trải qua biến động biên cảnh";G.world.chaos=cap(G.world.chaos+8)}
+   if(a.kind==="relic"){G.knowledge+=ri(3,9);G.world.omens++}
+   if(a.kind==="prodigy"){let n=makePerson("Tu sĩ ngoại giới");n.talent=ri(75,99);n.realm=ri(1,3);n.fame=ri(15,35);G.people.push(n);chronicle("Thiên tài "+n.name+" bước vào dòng chảy lịch sử.")}
+   if(a.kind==="politics"){let f=pick(G.factions);f.stability=cap(f.stability-ri(12,25));f.relation=cap(f.relation-ri(5,20),-100,100)}
+   if(a.kind==="crisis"){G.spirit=Math.max(0,G.spirit-ri(8,22));G.world.chaos=cap(G.world.chaos+10)}
+   chronicle("Biến động '"+a.title+"' đi đến kết cục. Thế giới đã đổi khác.");
+  }
+ });
+ seedArc();
+}
+function simulateWorld(){
+ G.world.age++;
+ G.world.karma=cap(G.world.karma+ri(-2,2));G.world.chaos=cap(G.world.chaos+ri(-3,4));G.world.mandate=cap(G.world.mandate+ri(-2,2));
+ G.people.forEach(p=>{
+  p.age++;p.fame=cap((p.fame||0)+ri(-1,2),0,100);
+  if(Math.random()<.12){if(p.talent>75&&Math.random()<.4){p.realm=Math.min(9,p.realm+1);chronicle(p.name+" tự tìm được con đường đột phá.");}else if(p.ambition>75&&p.loyal<40&&Math.random()<.12){p.loyal=cap(p.loyal-8);chronicle(p.name+" bắt đầu xa cách tông môn.");}}
+  if(p.age>110&&Math.random()<.035){p.alive=false;chronicle(p.name+" kết thúc cuộc đời. Di sản của người ấy còn lại trong sử sách.");}
+ });
+ G.people=G.people.filter(p=>p.alive!==false);
+ G.factions.forEach(f=>{
+  f.age++;f.power=cap(f.power+ri(-3,4),5,100);f.wealth=cap(f.wealth+ri(-4,5),0,100);f.stability=cap(f.stability+ri(-3,2));
+  if(f.stability<18&&Math.random()<.18){f.kind="Tàn dư "+f.kind;f.power=cap(f.power-ri(10,25),1,100);f.stability=ri(25,55);chronicle(f.name+" phân裂, quyền lực suy giảm.");}
+  if(f.stability>78&&f.power>70&&Math.random()<.12){f.ambition="mở rộng ảnh hưởng";chronicle(f.name+" bắt đầu bành trướng thế lực.");}
+ });
+ if(G.factions.length>1&&Math.random()<.13){let a=pick(G.factions),b=pick(G.factions.filter(x=>x!==a));a.relation=cap(a.relation-ri(4,14),-100,100);b.relation=cap(b.relation-ri(2,10),-100,100);if(Math.random()<.5){a.power=cap(a.power-ri(2,8),5,100);b.power=cap(b.power-ri(2,8),5,100)}chronicle(a.name+" và "+b.name+" phát sinh xung đột lợi ích.");}
+ if(Math.random()<.025&&G.factions.length<14){let f=makeFaction();G.factions.push(f);chronicle("Một thế lực mới trỗi dậy: "+f.name+".");}
+ progressArcs();
+ if(G.world.age%12===0){G.year++;G.month=1;chronicle("Một năm mới bắt đầu. Thế hệ và thế lực đều đổi thay.");}
+}
+function heavenHome(){
+ const arc=activeArc(),top=G.world.chronicle.slice(0,6);
+ return `<h2>☯ Thiên Đạo · Quan sát vạn giới</h2>
+ <p class="muted">Ngươi không phải chưởng môn. Ngươi là quy luật đứng ngoài chúng sinh. Thiên đạo có thể gieo dấu hiệu, ban cơ duyên hoặc giáng dị tượng, nhưng không thể viết sẵn kết cục.</p>
+ <div class="observer-grid">
+  <div class="omen"><b>Tuế nguyệt</b><div style="font-size:22px">Năm ${G.year} · Tháng ${G.month}</div><span class="small muted">Thế giới đã vận hành ${G.world.age} tháng</span></div>
+  <div class="omen"><b>Nhân quả</b><div style="font-size:22px">${G.world.karma}/100</div><span class="small muted">Mức cân bằng của nhân quả</span></div>
+  <div class="omen"><b>Loạn thế</b><div style="font-size:22px">${G.world.chaos}/100</div><span class="small muted">Mức bất ổn giữa các thế lực</span></div>
+  <div class="omen"><b>Thiên mệnh</b><div style="font-size:22px">${G.world.mandate}/100</div><span class="small muted">Sức ảnh hưởng của thiên đạo</span></div>
+ </div>
+ <h3>Dòng chảy định mệnh</h3>
+ ${arc?`<div class="arc"><b>✦ ${arc.title}</b><p class="small muted">${arc.desc}</p><div class="meter"><span>Tiến triển</span><span>${arc.progress}/${arc.goal}</span></div><div class="bar"><i style="width:${arc.progress/arc.goal*100}%"></i></div></div>`:'<div class="notice">Chưa có đại biến cố nào đang hình thành. Thế giới vẫn vận động trong những chuyển biến nhỏ.</div>'}
+ <h3>Can thiệp thiên đạo</h3><p class="small muted">Can thiệp tiêu hao thiên mệnh. Lạm dụng sẽ làm nhân quả mất cân bằng và tăng loạn thế.</p>
+ <div class="actions"><button data-a="heaven_omen">Gieo thiên tượng · 8 mệnh lực</button><button data-a="heaven_bless">Ban cơ duyên · 12 mệnh lực</button><button data-a="heaven_trial">Giáng khảo nghiệm · 10 mệnh lực</button><button data-a="heaven_reveal">Quan sát nhân quả · miễn phí</button></div>
+ <h3>Vạn giới đang chuyển động</h3><div class="small muted">Thế lực: ${G.factions.length} · Nhân vật trong sơn môn: ${G.people.length} · Biến cố đã khởi phát: ${G.world.arcs.length}</div>
+ <h3>Thiên thư · Ghi chép gần đây</h3><div>${top.map(x=>`<div class="worldline"><b>${x.date}</b><div class="small">${x.text}</div></div>`).join("")||'<p class="muted">Thiên thư chưa ghi chép điều gì.</p>'}</div>
+ <h3>Sơn môn dưới thiên đạo</h3><div class="notice">${G.sect} · Cấp ${G.rank} · Danh vọng ${G.rep} · Tinh thần ${G.morale}%</div>
+ <div class="actions"><button data-a="recruit">Chiêu mộ · 20 linh thạch</button><button data-a="trade">Mở thương vụ · 12 linh thạch</button><button data-a="scout">Thăm dò · 15 linh thạch</button><button data-a="sermon">Giảng đạo · 10 linh thạch</button></div>`;
+}
+function revealKarma(){
+ let p=pick(G.people),f=pick(G.factions);
+ alert("Thiên cơ hé lộ\n\nNhân vật: "+p.name+"\nTâm tính: "+p.temper+"\nChí hướng: "+p.goal+"\nThiên phú: "+p.talent+"\n\nThế lực: "+f.name+"\nTham vọng: "+f.ambition+"\nBất ổn nội bộ: "+(100-f.stability)+"/100");
+ G.knowledge+=1;chronicle("Thiên đạo quan sát nhân quả của "+p.name+" và "+f.name+".");
+}
+
 function people(){return `<h2>Nhân vật trong tông môn</h2><p class="muted">Mỗi nhân vật được sinh với thuộc tính, mục tiêu và bí mật riêng. Hành vi chịu ảnh hưởng bởi hoàn cảnh và quan hệ.</p>${G.people.map((p,i)=>`<div class="person"><div class="two"><b>${p.name}</b><span class="tag">${p.role}</span></div><span class="tag">${realms[p.realm]}</span><span class="tag">${p.temper}</span><div class="small muted">Tuổi ${p.age} · Tư chất ${p.talent} · Trung thành ${p.loyal} · Dã tâm ${p.ambition}<br>Mục tiêu: ${p.goal}<br>Bí mật: ${p.secret}</div><div class="actions"><button data-a="teach" data-i="${i}">Truyền công (8 linh thạch)</button><button data-a="appoint" data-i="${i}">Bổ nhiệm</button><button data-a="talk" data-i="${i}">Đàm đạo</button></div></div>`).join("")}`}
 function sects(){return `<h2>Các thế lực đã biết</h2><p class="muted">Mỗi thế lực có sức mạnh, tài lực, tham vọng, lãnh tụ và tình trạng nội bộ riêng. Chỉ số thay đổi theo thời gian.</p>${G.factions.map((f,i)=>`<div class="person"><b>${f.name}</b> <span class="tag">${f.kind}</span><div class="small muted">Tông chủ: ${f.leader} · Vị trí: ${f.location}<br>Thực lực ${f.power} · Tài lực ${f.wealth} · Quan hệ ${f.relation}<br>Tham vọng: ${f.ambition}<br>Tin tức: ${f.secret}</div><div class="actions"><button data-a="envoy" data-i="${i}">Phái sứ giả</button><button data-a="spy" data-i="${i}">Thu thập tin tức</button><button data-a="raid" data-i="${i}">Khiêu chiến</button></div></div>`).join("")}`}
 function land(){return `<h2>Sơn hà và địa mạch</h2><p class="muted">Địa điểm và tài nguyên được tạo ngẫu nhiên. Nguy hiểm cao không đồng nghĩa chắc chắn thất bại, nhưng tổn thất có thể lớn.</p><div class="map">${G.places.map((p,i)=>`<div class="tile"><b>${p.name}</b><span class="small muted">${p.owner}</span><p class="small">Tài nguyên: ${p.resource}<br>Độ phong phú: ${p.rich} · Nguy hiểm: ${p.danger}</p><button data-a="visit" data-i="${i}">Khảo sát</button></div>`).join("")}</div>`}
 function rules(){let labels=[["hall","Đại điện"],["library","Tàng Kinh Các"],["field","Linh điền"],["ward","Hộ sơn trận"],["alchemy","Đan phòng"]];return `<h2>Đạo pháp & kiến thiết</h2><div class="grid2"><div><h3>Nghiên cứu</h3><p>Tri thức: ${G.knowledge}</p><button data-a="research">Nghiên cứu công pháp · 12 linh thạch</button><button data-a="alchemy" style="margin:6px 0">Thử luyện đan · 8 linh thảo</button></div><div><h3>Công trình</h3>${labels.map(([k,n])=>`<p><b>${n}</b> · Cấp ${G.build[k]}<br><button data-a="build" data-k="${k}">Nâng cấp · ${25+G.build[k]*12} linh thạch, ${10+G.build[k]*5} vật liệu</button></p>`).join("")}</div></div><div class="notice">Các công trình tạo hiệu ứng dài hạn. Xây dựng quá nhanh có thể khiến tông môn thiếu linh thạch để duy trì nhân lực.</div>`}
 function history(){return `<h2>Sử ký thế giới</h2><div class="log">${G.history.map(x=>`<p>${x}</p>`).join("")}</div>`}
-function render(){stats();let f={home,people,sects,land,rules,history};$("screen").innerHTML=f[tab]();document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>action(b.dataset.a,b))}
+function render(){stats();let f={home:heavenHome,people,sects,land,rules,history};$("screen").innerHTML=f[tab]();document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>action(b.dataset.a,b))}
 function setTab(t){tab=t;render()}
 document.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 function eventCard(title,body,opts){pending=opts;$("screen").insertAdjacentHTML("afterbegin",`<div class="event"><h3>✦ ${title}</h3><p>${body}</p>${opts.map((o,i)=>`<button class="choice" data-choice="${i}">${o.label}</button>`).join("")}</div>`);document.querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>{let o=pending[+b.dataset.choice];o.fx();log("Sự kiện: "+o.out);pending=null;render()})}
@@ -118,13 +202,18 @@ function autonomous(){
  G.factions.forEach(f=>{let r=Math.random();if(r<.17){f.power=cap(f.power+ri(-5,8),5,100);f.wealth=cap(f.wealth+ri(-8,10),0,100);if(Math.random()<.2){f.secret=pick(["vừa kết minh với một thế lực xa","nội bộ phát sinh tranh chấp","đang chiêu mộ thiên tài","mất một phần tài nguyên","đang chuẩn bị mở bí cảnh"]);log("Tin tức thiên hạ: "+f.name+" — "+f.secret+".")}}});
  if(Math.random()<.08){let a=pick(G.factions),b=pick(G.factions.filter(x=>x!==a));a.relation-=ri(5,15);b.relation-=ri(3,10);log(a.name+" và "+b.name+" phát sinh xung đột lợi ích.")}
 }
-function advance(){G.month++;if(G.month>12){G.month=1;G.year++}
+function advance(){G.month++;if(G.month>12){G.month=1;}
  let income=7+G.build.hall*2;G.spirit+=income;G.herbs+=G.build.field*3;G.knowledge+=Math.floor(G.build.library/2);
  let upkeep=G.people.length*3;G.food-=upkeep;if(G.food<0){G.food=0;G.morale=cap(G.morale-12);log("Thiếu lương thực. Đệ tử bất mãn và sức lao động suy giảm.")}else G.morale=cap(G.morale+1);
- autonomous();log("Tông môn thu "+income+" linh thạch, tiêu hao "+upkeep+" lương thực. Thiên hạ tiếp tục vận động.");
+ autonomous();simulateWorld();log("Tông môn thu "+income+" linh thạch, tiêu hao "+upkeep+" lương thực. Thiên hạ tiếp tục vận động.");
  render();if(Math.random()<.92)generateEvent();else{log("Một tháng tương đối yên ổn trôi qua.");render()}
 }
 function action(a,b){let i=+(b.dataset.i||0),p=G.people[i],f=G.factions[i],place=G.places[i];
+ if(a==="heaven_omen"){if(G.world.mandate<8)return alert("Thiên mệnh không đủ.");G.world.mandate-=8;G.world.chaos=cap(G.world.chaos+ri(2,8));let f=pick(G.factions);f.secret="xuất hiện thiên tượng lạ trên lãnh địa";chronicle("Thiên tượng xuất hiện trên lãnh địa "+f.name+". Các tu sĩ bắt đầu suy đoán.");}
+ if(a==="heaven_bless"){if(G.world.mandate<12)return alert("Thiên mệnh không đủ.");G.world.mandate-=12;let p=pick(G.people);p.talent=cap(p.talent+ri(3,10),1,100);p.fame=cap((p.fame||0)+ri(8,16));p.secret="được thiên đạo gieo một tia cơ duyên";G.world.karma=cap(G.world.karma+ri(-3,3));chronicle(p.name+" gặp cơ duyên kỳ lạ. Không ai biết bàn tay nào đã sắp đặt.");}
+ if(a==="heaven_trial"){if(G.world.mandate<10)return alert("Thiên mệnh không đủ.");G.world.mandate-=10;G.world.chaos=cap(G.world.chaos+ri(4,10));G.world.karma=cap(G.world.karma-ri(2,7));let f=pick(G.factions);f.stability=cap(f.stability-ri(8,18));chronicle("Một khảo nghiệm giáng xuống "+f.name+". Kẻ yếu dao động, kẻ mạnh tìm cách vượt qua.");}
+ if(a==="heaven_reveal"){revealKarma();render();return;}
+
  if(a==="recruit"){if(G.spirit<20)return alert("Không đủ linh thạch.");G.spirit-=20;let n=makePerson();G.people.push(n);log("Thu nhận "+n.name+" — tư chất "+n.talent+", tính cách "+n.temper+".")}
  if(a==="trade"){if(G.spirit<12)return alert("Không đủ linh thạch.");G.spirit-=12;G.food+=ri(18,35);log("Thương vụ hoàn tất, lương thực được bổ sung.")}
  if(a==="scout"){if(G.spirit<15)return alert("Không đủ linh thạch.");G.spirit-=15;let q=pick(G.places);q.known=true;G.knowledge+=2;log("Đoàn thăm dò báo tin về "+q.name+": "+q.resource+", nguy hiểm "+q.danger+".")}
@@ -141,5 +230,5 @@ function action(a,b){let i=+(b.dataset.i||0),p=G.people[i],f=G.factions[i],place
  if(a==="build"){let k=b.dataset.k,c=25+G.build[k]*12,m=10+G.build[k]*5;if(G.spirit<c||G.wood+G.stone<m)return alert("Không đủ tài nguyên.");G.spirit-=c;G.wood-=Math.ceil(m/2);G.stone-=Math.floor(m/2);G.build[k]++;if(k==="ward")G.def=cap(G.def+12);log("Công trình "+k+" được nâng lên cấp "+G.build[k]+".")}
  render()}
 const saveWorld=()=>{localStorage.setItem("vandao_world",JSON.stringify(G));$("saveInfo").textContent="Đã lưu thế giới trên trình duyệt.";};const newWorld=()=>{if(confirm("Sinh thế giới mới? Tiến trình hiện tại sẽ bị thay thế nếu chưa lưu.")){fresh();$("saveInfo").textContent="Thế giới mới: "+G.seed}};$("advance").onclick=advance;$("save").onclick=saveWorld;$("new").onclick=newWorld;$("mobileAdvance").onclick=advance;$("mobileSave").onclick=saveWorld;$("mobileNew").onclick=newWorld;
-let saved=localStorage.getItem("vandao_world");if(saved){try{G=JSON.parse(saved);$("saveInfo").textContent="Đã khôi phục thế giới đã lưu."}catch(e){fresh()}}else fresh();render();
+let saved=localStorage.getItem("vandao_world");if(saved){try{G=JSON.parse(saved);$("saveInfo").textContent="Đã khôi phục thế giới đã lưu."}catch(e){fresh()}}else fresh();initWorld();render();
 </script></body></html>
