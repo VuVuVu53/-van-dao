@@ -16,11 +16,32 @@ button.primary{background:#80662f;border-color:#c8a95f;font-weight:650}button:di
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.muted{color:var(--muted)}.small{font-size:12px}.tag{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:2px 8px;font-size:11px;color:var(--muted);margin:2px}
 .person{padding:10px 0;border-bottom:1px solid #ffffff18}.person:last-child{border:0}.actions{display:flex;flex-wrap:wrap;gap:6px}.notice{background:#ffffff08;border-left:3px solid var(--gold);padding:9px 11px;color:var(--muted);margin:10px 0}
 .event{background:linear-gradient(130deg,#303729,#202a23);border:1px solid #8b7545;border-radius:10px;padding:14px;margin:12px 0}.event h3{margin-top:0;color:#f1d58e}.choice{display:block;width:100%;margin:7px 0}.log{max-height:330px;overflow:auto}.log p{margin:0;padding:6px 0;border-bottom:1px solid #ffffff12}.bar{height:7px;background:#0d1510;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green)}.map{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tile{background:#142018;border:1px solid var(--line);border-radius:8px;padding:10px;min-height:95px}.tile b{display:block;color:#e7d29b}.two{display:flex;justify-content:space-between;gap:8px;align-items:center}.seed{font-family:ui-monospace,monospace;color:var(--gold);word-break:break-all}
-@media(max-width:760px){main{grid-template-columns:1fr;padding:9px}.stats{grid-template-columns:repeat(2,1fr)}nav{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.map{grid-template-columns:repeat(2,1fr)}header{position:static}}
+@media(max-width:760px){
+ body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+ header{position:sticky;top:0;padding:10px 13px 9px;z-index:20}
+ header small{display:block;font-size:11px;line-height:1.35}
+ .mobile-controls{display:flex;gap:6px;margin-top:8px;align-items:center}
+ .mobile-controls button{flex:1;text-align:center;padding:7px 5px;font-size:12px;white-space:nowrap}
+ #mobileDate{font-size:11px;color:var(--gold);white-space:nowrap}
+ main{display:block;padding:9px 9px 18px}
+ main>aside{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;border-radius:12px 12px 0 0;padding:7px 5px calc(7px + env(safe-area-inset-bottom));border-left:0;border-right:0;border-bottom:0;background:#111b16f5;backdrop-filter:blur(12px)}
+ main>aside>*:not(nav){display:none!important}
+ main>aside nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+ .navbtn{padding:8px 2px;font-size:10px;line-height:1.2;text-align:center;min-width:0;overflow-wrap:anywhere;border-radius:7px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:9px}
+ .stat{padding:8px}.stat b{font-size:17px}.stat span{font-size:11px}
+ .panel{padding:12px}
+ .grid2{grid-template-columns:1fr}
+ .map{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .tile{padding:8px;min-width:0}
+ .event{padding:11px}
+ .choice{font-size:13px}
+ .log{max-height:none}
+}
 </style>
 </head>
 <body>
-<header><h1>VẠN ĐẠO</h1><small>THẾ GIỚI VÔ TẬN · Mô phỏng tông môn tu tiên theo quy luật và nhân quả</small></header>
+<header><h1>VẠN ĐẠO</h1><small>THẾ GIỚI VÔ TẬN · Mô phỏng tông môn tu tiên theo quy luật và nhân quả</small><div class="mobile-controls"><span id="mobileDate">Tháng 1 · Năm 1</span><button class="primary" id="mobileAdvance">Trôi thời gian ➜</button><button id="mobileSave">Lưu</button><button id="mobileNew">Thế giới mới</button></div></header>
 <main>
 <aside class="panel">
 <h2 id="sect">Tông môn</h2><div class="muted small" id="sub">Một thế giới mới đang hình thành</div>
@@ -63,7 +84,7 @@ function makePerson(role="Đệ tử"){let t=ri(25,95);return {id:Math.random().
 function makeFaction(i){return {name:sectName(),kind:pick(["Tông môn kiếm tu","Gia tộc tu tiên","Ma đạo thế lực","Thương hội","Tán tu liên minh","Cổ tộc ẩn thế","Yêu tộc","Đạo quán"]),power:ri(20,90),wealth:ri(15,90),relation:ri(-45,45),ambition:pick(["mở rộng lãnh địa","chiếm linh mạch","tìm di tích","củng cố quyền lực","trả thù thế lực cũ","giữ trung lập"]),leader:name(),location:pick(places),secret:pick(["đang thiếu linh thạch","có nội bộ bất hòa","đang bí mật kết minh","phát hiện linh mạch mới","tông chủ trọng thương","có thiên tài vừa xuất thế"])}}
 function fresh(){let n=sectName();G={sect:n,seed:Math.random().toString(36).slice(2,10).toUpperCase(),month:1,year:1,rank:1,rep:ri(10,30),spirit:ri(80,160),herbs:ri(20,55),wood:ri(20,55),stone:ri(20,55),food:ri(60,110),morale:ri(45,75),def:ri(20,50),knowledge:ri(5,20),build:{hall:1,library:1,field:1,ward:0,alchemy:0},people:Array.from({length:ri(4,8)},(_,i)=>makePerson(i===0?"Đại đệ tử":"Đệ tử")),factions:Array.from({length:ri(5,9)},(_,i)=>makeFaction(i)),places:places.map(p=>({name:p,resource:pick(resources),rich:ri(10,95),owner:Math.random()<.55?"Vô chủ":"Thế lực địa phương",danger:ri(5,95),known:Math.random()<.7})),history:[],eventCount:0,flags:{},alive:true};G.people[0].role="Đại đệ tử";log("Thế giới được sinh thành. "+G.sect+" tiếp nhận một chưởng môn mới.");render()}
 function log(s){G.history.unshift(`Năm ${G.year}, tháng ${G.month}: ${s}`);G.history=G.history.slice(0,160)}
-function stats(){ $("sect").textContent=G.sect;$("sub").textContent=`Cấp ${G.rank} · Mã thế giới ${G.seed}`;$("month").textContent=G.month;$("year").textContent=G.year;
+function stats(){ $("sect").textContent=G.sect;$("sub").textContent=`Cấp ${G.rank} · Mã thế giới ${G.seed}`;$("month").textContent=G.month;$("year").textContent=G.year;if($("mobileDate"))$("mobileDate").textContent=`Tháng ${G.month} · Năm ${G.year}`;
 $("stats").innerHTML=[["Linh thạch",G.spirit],["Linh thảo",G.herbs],["Gỗ / đá",G.wood+" / "+G.stone],["Nhân sự",G.people.length],["Danh vọng",G.rep],["Tinh thần",G.morale+"%"],["Phòng ngự",G.def+"%"],["Tri thức",G.knowledge]].map(x=>`<div class="stat"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("")}
 function bar(n,v){return `<p class="small">${n}: ${v}<div class="bar"><i style="width:${cap(v)}%"></i></div></p>`}
 function home(){return `<h2>${G.sect} · Sơn môn</h2><div class="grid2"><div><h3>Tình hình</h3><p>Thế giới <b class="seed">${G.seed}</b> được sinh ngẫu nhiên. Tông môn đang ở cấp ${G.rank}; xung quanh có ${G.factions.length} thế lực đã biết.</p><p class="muted">Các nhân vật có mục tiêu riêng. Những biến động không nhất thiết bắt nguồn từ quyết định của chưởng môn.</p><div class="notice">Mỗi lượt thời gian, tài nguyên được thu chi, nhân vật hành động, thế lực thay đổi và một chuỗi biến cố có thể phát sinh.</div></div><div><h3>Trạng thái</h3>${bar("Tinh thần",G.morale)}${bar("Phòng ngự",G.def)}${bar("Danh vọng",G.rep)}${bar("Tri thức",G.knowledge)}</div></div><h3>Hành động chưởng môn</h3><div class="actions"><button data-a="recruit">Chiêu mộ · 20 linh thạch</button><button data-a="trade">Mở thương vụ · 12 linh thạch</button><button data-a="scout">Thăm dò · 15 linh thạch</button><button data-a="sermon">Giảng đạo · 10 linh thạch</button></div><h3>Diễn biến gần đây</h3><div class="log">${G.history.slice(0,7).map(x=>`<p>${x}</p>`).join("")}</div>`}
@@ -119,6 +140,6 @@ function action(a,b){let i=+(b.dataset.i||0),p=G.people[i],f=G.factions[i],place
  if(a==="alchemy"){if(G.herbs<8)return alert("Không đủ linh thảo.");G.herbs-=8;G.spirit+=ri(8,22);log("Luyện đan hoàn tất, bán đan dược thu về linh thạch.")}
  if(a==="build"){let k=b.dataset.k,c=25+G.build[k]*12,m=10+G.build[k]*5;if(G.spirit<c||G.wood+G.stone<m)return alert("Không đủ tài nguyên.");G.spirit-=c;G.wood-=Math.ceil(m/2);G.stone-=Math.floor(m/2);G.build[k]++;if(k==="ward")G.def=cap(G.def+12);log("Công trình "+k+" được nâng lên cấp "+G.build[k]+".")}
  render()}
-$("advance").onclick=advance;$("save").onclick=()=>{localStorage.setItem("vandao_world",JSON.stringify(G));$("saveInfo").textContent="Đã lưu thế giới trên trình duyệt."};$("new").onclick=()=>{if(confirm("Sinh thế giới mới? Tiến trình hiện tại sẽ bị thay thế nếu chưa lưu.")){fresh();$("saveInfo").textContent="Thế giới mới: "+G.seed}};
+const saveWorld=()=>{localStorage.setItem("vandao_world",JSON.stringify(G));$("saveInfo").textContent="Đã lưu thế giới trên trình duyệt.";};const newWorld=()=>{if(confirm("Sinh thế giới mới? Tiến trình hiện tại sẽ bị thay thế nếu chưa lưu.")){fresh();$("saveInfo").textContent="Thế giới mới: "+G.seed}};$("advance").onclick=advance;$("save").onclick=saveWorld;$("new").onclick=newWorld;$("mobileAdvance").onclick=advance;$("mobileSave").onclick=saveWorld;$("mobileNew").onclick=newWorld;
 let saved=localStorage.getItem("vandao_world");if(saved){try{G=JSON.parse(saved);$("saveInfo").textContent="Đã khôi phục thế giới đã lưu."}catch(e){fresh()}}else fresh();render();
 </script></body></html>
