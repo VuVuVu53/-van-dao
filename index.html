@@ -136,7 +136,7 @@ function simulateWorld(){
   if(Math.random()<.12){if(p.talent>75&&Math.random()<.4){p.realm=Math.min(9,p.realm+1);chronicle(p.name+" tự tìm được con đường đột phá.");}else if(p.ambition>75&&p.loyal<40&&Math.random()<.12){p.loyal=cap(p.loyal-8);chronicle(p.name+" bắt đầu xa cách tông môn.");}}
   if(p.age>110&&Math.random()<.035){p.alive=false;chronicle(p.name+" kết thúc cuộc đời. Di sản của người ấy còn lại trong sử sách.");}
  });
- G.people=G.people.filter(p=>p.alive!==false);
+ G.people=G.people.filter(p=>p.alive!==false);if(G.people.length===0){let wanderer=makePerson("Lữ khách");wanderer.age=ri(18,45);G.people.push(wanderer);chronicle("Một lữ khách vô danh bước vào vùng đất. Dòng nhân quả chưa khép lại.");}
  G.factions.forEach(f=>{
   f.age++;f.power=cap(f.power+ri(-3,4),5,100);f.wealth=cap(f.wealth+ri(-4,5),0,100);f.stability=cap(f.stability+ri(-3,2));
   if(f.stability<18&&Math.random()<.18){f.kind="Tàn dư "+f.kind;f.power=cap(f.power-ri(10,25),1,100);f.stability=ri(25,55);chronicle(f.name+" phân裂, quyền lực suy giảm.");}
